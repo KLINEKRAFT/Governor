@@ -683,31 +683,114 @@ footer{
   section{padding:100px 28px}
 }
 @media (max-width:640px){
-  nav{padding:14px 20px}
-  .nav-links{display:none}
-  .menu-btn{display:flex;flex-direction:column;gap:5px;width:28px;cursor:pointer}
-  .menu-btn span{height:1.5px;background:var(--white);display:block;transition:.3s}
+  nav{padding:14px 20px;mix-blend-mode:normal;background:rgba(11,30,63,.6);backdrop-filter:blur(10px)}
+  nav.scrolled{padding:12px 20px}
+  .nav-brand{font-size:16px}
+  .nav-links{
+    display:flex;flex-direction:column;gap:0;align-items:stretch;
+    position:fixed;top:0;left:0;right:0;
+    background:var(--navy-deep);
+    padding:88px 28px 40px;
+    transform:translateY(-100%);transition:transform .4s cubic-bezier(.7,0,.3,1);
+    height:100vh;z-index:90;pointer-events:none;
+  }
+  .nav-links.open{transform:translateY(0);pointer-events:auto}
+  .nav-links a{
+    padding:20px 0;font-size:18px;letter-spacing:.16em;
+    border-bottom:1px solid rgba(245,239,227,.08);
+  }
+  .nav-links a::after{display:none}
+  .nav-links .nav-cta{
+    margin-top:24px;text-align:center;border:1px solid var(--red);
+    padding:18px 22px;font-size:13px;
+  }
+  .menu-btn{
+    display:flex;flex-direction:column;justify-content:center;gap:5px;
+    width:44px;height:44px;padding:10px 8px;cursor:pointer;
+    position:relative;z-index:120;
+  }
+  .menu-btn span{height:1.5px;background:var(--white);display:block;transition:.3s;width:100%}
   nav.scrolled .menu-btn span{background:var(--cream)}
-  .hero h1{font-size:54px}
-  .hero-inner{padding:120px 20px 120px}
+  .menu-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .menu-btn.open span:nth-child(2){opacity:0}
+  .menu-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+  body.menu-open{overflow:hidden}
+  .hero{min-height:auto;padding-bottom:0}
+  .hero h1{font-size:48px;margin-bottom:20px}
+  .hero p.lede{font-size:17px;margin-bottom:32px}
+  .hero-eyebrow{margin-bottom:24px}
+  .hero-inner{padding:110px 20px 90px;gap:48px}
+  .hero-portrait{max-width:100%;justify-self:stretch;margin-top:24px}
+  .hero-portrait-frame::before{inset:-6px}
+  .hero-portrait-frame::after{top:-6px;left:-6px}
+  .portrait-tag{left:0;bottom:16px;padding:12px 18px;font-size:10px}
+  .hero-stripes{display:none}
+  .hero-cta-group .btn{padding:16px 24px;font-size:12px}
+  .hero-ticker{padding:14px 0}
+  .ticker-track{font-size:12px;gap:48px}
+  .ticker-track span{gap:48px}
   .scroll-hint{display:none}
   section{padding:80px 20px}
-  .about-img-stack{height:420px}
+  .section-title{font-size:clamp(36px,9vw,52px);margin-bottom:24px}
+  .about-img-stack{height:380px;margin-top:8px}
+  .about-img-stack .badge{width:110px;height:110px;right:4%}
+  .about-img-stack .badge .num{font-size:26px}
+  .about-text p{font-size:17px}
+  .about-text p:first-of-type{font-size:20px}
+  .vision-intro{font-size:17px}
   .pillar-grid{grid-template-columns:1fr}
-  .pillar{border-right:none}
-  .gallery{grid-template-columns:repeat(2,1fr);padding:0 20px;gap:10px}
+  .pillar{border-right:none;padding:36px 22px}
+  .pillar-num{margin-bottom:32px}
+  .pillar-title{font-size:26px}
+  .movement{padding:80px 0}
+  .gallery{grid-template-columns:repeat(2,1fr);padding:0 20px;gap:10px;margin-top:48px}
   .g1,.g2,.g3,.g4,.g5,.g6,.g7,.g8{grid-column:span 1;aspect-ratio:4/5}
-  .priority{padding:40px 28px}
-  .join-form{padding:32px 24px}
-  .form-row{grid-template-columns:1fr}
-  .footer-top{grid-template-columns:1fr}
-  .event{grid-template-columns:1fr;gap:12px;padding:24px 0}
-  .event:hover{padding:24px 12px}
-  .event-rsvp{justify-self:start;margin-top:8px}
-  .quote{padding:100px 20px}
-  .quote-mark{font-size:100px}
-  .stats-row{gap:28px}
-  .stat .num{font-size:42px}
+  .gallery-item .cap{transform:translateY(0);opacity:1;padding:18px 14px 14px}
+  .gallery-item .cap-title{font-size:14px}
+  .priority{padding:36px 24px}
+  .priority h3{font-size:24px}
+  .join{padding:80px 20px}
+  .join-form{padding:28px 22px}
+  .form-row{grid-template-columns:1fr;gap:0}
+  .field input,.field select{font-size:16px;padding:18px 14px 8px}
+  .form-submit{padding:18px;font-size:13px}
+  .footer-top{grid-template-columns:1fr;gap:36px;padding-bottom:40px}
+  .footer-brand h3{font-size:34px}
+  .footer-bottom{flex-direction:column;align-items:flex-start;gap:14px;text-align:left}
+  .footer-bottom .disclaimer{font-size:11px}
+  .event{grid-template-columns:auto 1fr;gap:14px 18px;padding:22px 0;align-items:start}
+  .event:hover{padding:22px 12px}
+  .event-date{grid-row:span 2}
+  .event-date .day{font-size:38px}
+  .event-title{font-size:18px;align-self:center}
+  .event-loc{grid-column:2;font-size:11px}
+  .event-rsvp{grid-column:1/-1;justify-self:start;margin-top:4px;padding:12px 22px}
+  .quote{padding:90px 20px}
+  .quote-mark{font-size:80px;margin-bottom:16px}
+  .quote-text{font-size:24px;margin-bottom:32px}
+  .stats-row{gap:24px}
+  .stat .num{font-size:40px}
+  .stat .lbl{font-size:10px}
+}
+@media (max-width:380px){
+  .hero h1{font-size:40px}
+  .hero p.lede{font-size:16px}
+  .hero-cta-group{flex-direction:column;align-items:stretch}
+  .hero-cta-group .btn{justify-content:center}
+  .section-title{font-size:34px}
+  .about-img-stack{height:320px}
+  .stats-row{gap:18px}
+  .stat .num{font-size:34px}
+}
+@media (hover:none){
+  .gallery-item .cap{transform:translateY(0);opacity:1}
+  .pillar:hover{background:transparent}
+  .priority:hover{background:var(--cream);color:inherit}
+  .priority:hover h3{color:var(--navy)}
+  .priority:hover p{color:#444}
+  .priority:hover .priority-icon{transform:none}
+  .priority:hover .priority-icon svg{stroke:var(--navy)}
+  .event:hover{padding:32px 0;background:transparent}
 }
 </style>
 </head>
@@ -718,14 +801,14 @@ footer{
 <!-- NAV -->
 <nav id="nav">
   <a href="#" class="nav-brand">COLIN <span class="star">★</span> KLINE</a>
-  <div class="nav-links">
+  <div class="nav-links" id="primary-nav">
     <a href="#about">About</a>
     <a href="#vision">Vision</a>
     <a href="#priorities">Priorities</a>
     <a href="#events">Events</a>
     <a href="#join" class="nav-cta">Join the Movement</a>
   </div>
-  <div class="menu-btn"><span></span><span></span><span></span></div>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav" type="button"><span></span><span></span><span></span></button>
 </nav>
 
 <!-- HERO -->
@@ -1149,12 +1232,34 @@ const lenis = new Lenis({
 function raf(time){lenis.raf(time);requestAnimationFrame(raf)}
 requestAnimationFrame(raf);
 
+// Mobile menu toggle
+const menuBtn=document.querySelector('.menu-btn');
+const navLinks=document.querySelector('.nav-links');
+function setMenu(open){
+  if(!menuBtn)return;
+  menuBtn.classList.toggle('open',open);
+  navLinks.classList.toggle('open',open);
+  document.body.classList.toggle('menu-open',open);
+  menuBtn.setAttribute('aria-expanded',String(open));
+  menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');
+}
+function closeMenu(){setMenu(false)}
+function toggleMenu(){setMenu(!menuBtn.classList.contains('open'))}
+if(menuBtn){menuBtn.addEventListener('click',toggleMenu)}
+window.addEventListener('resize',()=>{
+  if(window.innerWidth>640)closeMenu();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeMenu();
+});
+
 // Anchor links with Lenis
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   a.addEventListener('click',e=>{
     const id=a.getAttribute('href');
     if(id.length>1){
       e.preventDefault();
+      closeMenu();
       const target=document.querySelector(id);
       if(target)lenis.scrollTo(target,{offset:-40,duration:1.6});
     }
