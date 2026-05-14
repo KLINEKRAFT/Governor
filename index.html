@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js"></script>
+<noscript><style>.reveal,.reveal-stagger,.reveal-stagger > *{opacity:1!important;transform:none!important}</style></noscript>
 <style>
 :root{
   --navy:#0B1E3F;
@@ -1222,15 +1223,32 @@ footer{
 </footer>
 
 <script>
-// Smooth scroll with Lenis
-const lenis = new Lenis({
-  duration:1.4,
-  easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),
-  smoothWheel:true,
-  smoothTouch:false,
-});
-function raf(time){lenis.raf(time);requestAnimationFrame(raf)}
-requestAnimationFrame(raf);
+// Smooth scroll with Lenis (optional — falls back to native scroll if the CDN fails)
+let lenis=null;
+try{
+  if(typeof Lenis==='function'){
+    lenis=new Lenis({
+      duration:1.4,
+      easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),
+      smoothWheel:true,
+      smoothTouch:false,
+    });
+    const raf=time=>{lenis.raf(time);requestAnimationFrame(raf)};
+    requestAnimationFrame(raf);
+  }
+}catch(err){lenis=null}
+
+function onScroll(cb){
+  if(lenis)lenis.on('scroll',({scroll})=>cb(scroll));
+  else window.addEventListener('scroll',()=>cb(window.scrollY||window.pageYOffset||0),{passive:true});
+}
+function scrollToEl(el){
+  if(lenis){lenis.scrollTo(el,{offset:-40,duration:1.6})}
+  else{
+    const y=el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-40;
+    window.scrollTo({top:y,behavior:'smooth'});
+  }
+}
 
 // Mobile menu toggle
 const menuBtn=document.querySelector('.menu-btn');
@@ -1253,7 +1271,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeMenu();
 });
 
-// Anchor links with Lenis
+// Anchor links
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   a.addEventListener('click',e=>{
     const id=a.getAttribute('href');
@@ -1261,56 +1279,65 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
       e.preventDefault();
       closeMenu();
       const target=document.querySelector(id);
-      if(target)lenis.scrollTo(target,{offset:-40,duration:1.6});
+      if(target)scrollToEl(target);
     }
   });
 });
 
 // Nav scroll state
 const nav=document.getElementById('nav');
-lenis.on('scroll',({scroll})=>{
+onScroll(scroll=>{
   nav.classList.toggle('scrolled',scroll>60);
 });
 
-// Reveal on scroll
-const io=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-    }
-  });
-},{threshold:.12,rootMargin:'0px 0px -60px 0px'});
-document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>io.observe(el));
+// Reveal on scroll (gracefully reveal everything if IO is unsupported)
+const reveals=document.querySelectorAll('.reveal,.reveal-stagger');
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:.12,rootMargin:'0px 0px -60px 0px'});
+  reveals.forEach(el=>io.observe(el));
+}else{
+  reveals.forEach(el=>el.classList.add('in'));
+}
 
 // Stat counter
-const countIO=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      const el=e.target;
-      const target=parseInt(el.dataset.target);
-      const dur=1800;const start=performance.now();
-      const tick=now=>{
-        const p=Math.min(1,(now-start)/dur);
-        const eased=1-Math.pow(1-p,3);
-        const v=Math.floor(target*eased);
-        el.textContent=v>=1000?v.toLocaleString():v;
-        if(p<1)requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      countIO.unobserve(el);
-    }
-  });
-},{threshold:.5});
-document.querySelectorAll('.stat .num').forEach(el=>countIO.observe(el));
+if('IntersectionObserver' in window){
+  const countIO=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const el=e.target;
+        const target=parseInt(el.dataset.target);
+        const dur=1800;const start=performance.now();
+        const tick=now=>{
+          const p=Math.min(1,(now-start)/dur);
+          const eased=1-Math.pow(1-p,3);
+          const v=Math.floor(target*eased);
+          el.textContent=v>=1000?v.toLocaleString():v;
+          if(p<1)requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        countIO.unobserve(el);
+      }
+    });
+  },{threshold:.5});
+  document.querySelectorAll('.stat .num').forEach(el=>countIO.observe(el));
+}
 
 // Parallax on hero bg
 const heroBg=document.querySelector('.hero-bg');
-lenis.on('scroll',({scroll})=>{
-  if(scroll<window.innerHeight){
-    heroBg.style.transform=`scale(${1.1+scroll*.0002}) translateY(${scroll*.3}px)`;
-  }
-});
+if(heroBg){
+  onScroll(scroll=>{
+    if(scroll<window.innerHeight){
+      heroBg.style.transform=`scale(${1.1+scroll*.0002}) translateY(${scroll*.3}px)`;
+    }
+  });
+}
 </script>
 
 </body>
